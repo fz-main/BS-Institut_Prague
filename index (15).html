@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BS INSTITUT PRAHA — Advanced Aesthetic Medicine & Laser Dermatology</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Three.js r128 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+  /* ===== RESET & ROOT ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+
+  body {
+    overflow-x: hidden;
+    background: #050508;
+    color: #e8e8f0;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* ===== CSS VARIABLES ===== */
+  :root {
+    --cyan: #00f2fe;
+    --cyan-dim: rgba(0,242,254,0.15);
+    --cyan-glow: rgba(0,242,254,0.4);
+    --white: #ffffff;
+    --platinum: #d4d8e8;
+    --dark: #050508;
+    --dark2: #0a0a12;
+    --dark3: #0f0f18;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+
+  /* ===== WEBGL CANVAS ===== */
+  #webgl-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== MAIN SCROLL CONTAINER ===== */
+  #app {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== NAVBAR ===== */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    background: rgba(5,5,8,0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  #navbar-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+
+  #navbar-logo span {
+    color: var(--cyan);
+  }
+
+  .lang-btn {
+    background: none;
+    border: 1px solid var(--glass-border);
+    color: var(--platinum);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+  }
+
+  .lang-btn:hover, .lang-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
+
+  /* ===== HERO SECTION ===== */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  #hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  #hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  #hero-title em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  #hero-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(13px, 1.5vw, 16px);
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--platinum);
+    text-transform: uppercase;
+    margin-top: 28px;
+    opacity: 0;
+  }
+
+  .hero-line {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+    margin: 40px auto 0;
+    opacity: 0;
+  }
+
+  /* ===== SCROLL PINNER ===== */
+  #scroll-spacer-1 { height: 100vh; }
+  #scroll-spacer-2 { height: 100vh; }
+  #scroll-spacer-3 { height: 60vh; }
+
+  /* ===== SECTION BASE ===== */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+  }
+
+  /* ===== DIAGONAL MATRIX SECTION ===== */
+  #diagonal-section {
+    position: relative;
+    min-height: 200vh;
+  }
+
+  #diagonal-pin-container {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ===== SERVICES BENTO GRID ===== */
+  #bento-wrapper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 16px;
+    width: min(1100px, 90vw);
+    will-change: transform;
+  }
+
+  .bento-card {
+    background: rgba(10,10,18,0.75);
+    border: 1px solid rgba(0,242,254,0.12);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s ease;
+    transform-style: preserve-3d;
+    cursor: default;
+  }
+
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,242,254,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .bento-card:hover::before { opacity: 1; }
+  .bento-card:hover { border-color: rgba(0,242,254,0.4); }
+
+  .bento-card.large {
+    grid-column: span 2;
+    min-height: 280px;
+  }
+
+  .bento-card.tall {
+    grid-row: span 2;
+    min-height: 380px;
+  }
+
+  .bento-card.medium {
+    min-height: 200px;
+  }
+
+  .bento-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .bento-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .bento-desc {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(200,205,220,0.7);
+    filter: blur(4px);
+    transition: filter 0.5s ease;
+  }
+
+  .bento-card:hover .bento-desc { filter: blur(0); }
+
+  .bento-tag {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    opacity: 0.6;
+    text-transform: uppercase;
+  }
+
+  .bento-glow-line {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .bento-card:hover .bento-glow-line { opacity: 1; }
+
+  /* ===== DATA PULSE STRINGS ===== */
+  #data-pulses {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .pulse-string {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.7;
+    text-shadow: 0 0 12px var(--cyan);
+  }
+
+  /* ===== SPECIALISTS SECTION ===== */
+  #specialists-section {
+    position: relative;
+    padding: 140px 40px;
+    background: var(--dark2);
+    border-top: 1px solid var(--glass-border);
+  }
+
+  #specialists-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  #specialists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 72px;
+  }
+
+  .specialist-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark3);
+    border: 1px solid var(--glass-border);
+    transition: border-color 0.4s ease;
+  }
+
+  .specialist-card:hover { border-color: var(--cyan); }
+
+  .specialist-image-wrapper {
+    width: 100%;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .specialist-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, #111120 0%, #1a1a2e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: grayscale(1);
+    transition: filter 0.5s ease;
+  }
+
+  .specialist-card:hover .specialist-placeholder { filter: grayscale(0); }
+
+  .specialist-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,242,254,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .specialist-avatar svg {
+    width: 60px; height: 60px;
+    opacity: 0.4;
+  }
+
+  .specialist-info {
+    padding: 28px 24px;
+  }
+
+  .specialist-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .specialist-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .specialist-bio {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(200,205,220,0.6);
+  }
+
+  /* ===== MAP SECTION ===== */
+  #map-section {
+    position: relative;
+    padding: 120px 40px;
+    background: var(--dark);
+  }
+
+  #map-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  #map-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-top: 64px;
+    align-items: start;
+  }
+
+  #map-frame-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    border: 1px solid rgba(0,242,254,0.2);
+    overflow: hidden;
+  }
+
+  #map-frame-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: multiply;
+    background: linear-gradient(135deg, rgba(0,242,254,0.05) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #map-frame-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.85);
+  }
+
+  .map-info-block {
+    padding: 0;
+  }
+
+  .map-address {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+
+  .map-address em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  .map-detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .map-detail-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    min-width: 90px;
+    padding-top: 2px;
+  }
+
+  .map-detail-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--platinum);
+    line-height: 1.5;
+  }
+
+  /* ===== FOOTER ===== */
+  #footer {
+    background: #020204;
+    padding: 64px 40px 40px;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  #footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  #footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .footer-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--white);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .footer-logo span { color: var(--cyan); }
+
+  .footer-tagline {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(200,205,220,0.5);
+    max-width: 240px;
+  }
+
+  .footer-col-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-links li a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(200,205,220,0.6);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.3s ease;
+  }
+
+  .footer-links li a:hover { color: var(--cyan); }
+
+  #footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 32px;
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: rgba(200,205,220,0.3);
+  }
+
+  /* ===== CANVAS PARTICLE OVERLAY ===== */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== SCROLL INDICATOR ===== */
+  #scroll-indicator {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+
+  #scroll-indicator span {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.4em;
+    color: rgba(0,242,254,0.5);
+    text-transform: uppercase;
+  }
+
+  .scroll-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: scrollPulse 1.8s ease-in-out infinite;
+  }
+
+  .scroll-dot:nth-child(3) { animation-delay: 0.3s; }
+  .scroll-dot:nth-child(4) { animation-delay: 0.6s; }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.2; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(5px); }
+  }
+
+  /* ===== SECTION TRANSITIONS ===== */
+  #intro-text-section {
+    position: relative;
+    padding: 160px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .intro-paragraph {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 3vw, 38px);
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(232,232,240,0.85);
+    margin-bottom: 28px;
+  }
+
+  .intro-paragraph strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+
+  .intro-paragraph em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  /* ===== MISC HELPERS ===== */
+  .cyan-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--cyan);
+    margin-bottom: 24px;
+    opacity: 0.6;
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px) {
+    #bento-grid { grid-template-columns: 1fr; }
+    .bento-card.large { grid-column: span 1; }
+    .bento-card.tall { grid-row: span 1; }
+    #specialists-grid { grid-template-columns: 1fr; }
+    #map-layout { grid-template-columns: 1fr; }
+    #footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    #navbar { padding: 0 20px; }
+    #hero-title { font-size: clamp(38px, 10vw, 70px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== WEBGL CANVAS ===== -->
+<canvas id="webgl-canvas"></canvas>
+
+<!-- ===== PARTICLE OVERLAY CANVAS ===== -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ===== DATA PULSE STRINGS ===== -->
+<div id="data-pulses">
+  <div class="pulse-string" id="pulse-1" style="bottom: 20%; left: 10%;">DERMATOLOGY</div>
+  <div class="pulse-string" id="pulse-2" style="bottom: 35%; left: 25%;">INJECTIONS</div>
+  <div class="pulse-string" id="pulse-3" style="bottom: 15%; left: 40%;">LASER RESURFACING</div>
+  <div class="pulse-string" id="pulse-4" style="bottom: 50%; left: 5%;">PRAGUE 1</div>
+  <div class="pulse-string" id="pulse-5" style="bottom: 40%; left: 60%;">AESTHETIC MEDICINE</div>
+  <div class="pulse-string" id="pulse-6" style="bottom: 25%; left: 50%;">BS INSTITUT PRAHA</div>
+</div>
+
+<!-- ===== SCROLL INDICATOR ===== -->
+<div id="scroll-indicator">
+  <span>Scroll</span>
+  <div class="scroll-dot"></div>
+  <div class="scroll-dot"></div>
+  <div class="scroll-dot"></div>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <div id="navbar-logo">BS <span>INSTITUT</span> PRAHA</div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('cz')">CZ</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</nav>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div id="hero-eyebrow" class="section-label">Advanced Aesthetic Medicine — Praha 1</div>
+    <h1 id="hero-title">
+      Science<br/>of <em>Perfect</em><br/>Skin
+    </h1>
+    <p id="hero-subtitle" data-en="Laser Dermatology · Injection Medicine · Aesthetic Surgery" data-cz="Laserová Dermatologie · Injekční Medicína · Estetická Chirurgie" data-ru="Лазерная Дерматология · Инъекционная Медицина · Эстетическая Хирургия">
+      Laser Dermatology · Injection Medicine · Aesthetic Surgery
+    </p>
+    <div class="hero-line" id="hero-line"></div>
+  </section>
+
+  <!-- SCROLL SPACER FOR ZOOM -->
+  <div id="scroll-spacer-1"></div>
+
+  <!-- INTRO TEXT -->
+  <section id="intro-text-section">
+    <div class="cyan-divider"></div>
+    <p class="intro-paragraph" data-en="At <strong>BS Institut Praha</strong>, the most advanced laser technologies meet <em>clinical precision</em> and uncompromising aesthetic vision." data-cz="V <strong>BS Institut Praha</strong> se nejpokročilejší laserové technologie setkávají s <em>klinickou přesností</em> a nekompromisní estetickou vizí." data-ru="В <strong>BS Institut Praha</strong> самые передовые лазерные технологии встречаются с <em>клинической точностью</em> и безупречным эстетическим видением.">
+      At <strong>BS Institut Praha</strong>, the most advanced laser technologies meet <em>clinical precision</em> and uncompromising aesthetic vision.
+    </p>
+    <p class="intro-paragraph" data-en="Located in the heart of Prague, our institute combines European medical excellence with the highest international standards of <em>aesthetic dermatology</em>." data-cz="Umístěný v srdci Prahy, náš institut kombinuje evropskou lékařskou excelenci s nejvyššími mezinárodními standardy <em>estetické dermatologie</em>." data-ru="Расположенный в сердце Праги, наш институт сочетает европейское медицинское совершенство с высочайшими международными стандартами <em>эстетической дерматологии</em>.">
+      Located in the heart of Prague, our institute combines European medical excellence with the highest international standards of <em>aesthetic dermatology</em>.
+    </p>
+  </section>
+
+  <!-- DIAGONAL SECTION WITH BENTO PINNING -->
+  <section id="diagonal-section">
+    <div id="diagonal-pin-container">
+      <div id="bento-wrapper">
+        <div id="bento-grid">
+
+          <!-- Card 1 — Large -->
+          <div class="bento-card large" data-tilt>
+            <span class="bento-number">01</span>
+            <div class="bento-title" data-en="Aesthetic Dermatology" data-cz="Estetická Dermatologie" data-ru="Эстетическая Дерматология">Aesthetic Dermatology</div>
+            <p class="bento-desc" data-en="Medical-grade skin analysis and treatment using state-of-the-art fractional laser systems, IPL phototherapy, and precision RF microneedling. Tailored protocols for every skin type." data-cz="Lékařská analýza a léčba kůže pomocí nejmodernějších frakčních laserových systémů, IPL fototerapie a precizní RF mikroneedlingu. Přizpůsobené protokoly pro každý typ pleti." data-ru="Медицинский анализ и лечение кожи с использованием фракционных лазерных систем, IPL-фототерапии и точного RF-микронидлинга. Индивидуальные протоколы для каждого типа кожи.">Medical-grade skin analysis and treatment using state-of-the-art fractional laser systems, IPL phototherapy, and precision RF microneedling. Tailored protocols for every skin type.</p>
+            <div class="bento-glow-line"></div>
+            <span class="bento-tag">DERMATOLOGY</span>
+          </div>
+
+          <!-- Card 2 — Tall -->
+          <div class="bento-card tall" data-tilt>
+            <span class="bento-number">02</span>
+            <div class="bento-title" data-en="Injection Medicine" data-cz="Injekční Medicína" data-ru="Инъекционная Медицина">Injection Medicine</div>
+            <p class="bento-desc" data-en="Precision botulinum toxin therapy, hyaluronic acid volumetry, and biostimulator treatments. Our specialists deliver natural, harmonious results calibrated to your facial anatomy." data-cz="Precizní terapie botulinovým toxinem, hyaluronanová volumetrie a biostimulátor ošetření. Naši specialisté dosahují přirozených, harmonických výsledků kalibrovaných na anatomii vaší tváře." data-ru="Точная терапия ботулотоксином, гиалуроновая волюметрия и биостимуляторные процедуры. Наши специалисты достигают естественных, гармоничных результатов.">Precision botulinum toxin therapy, hyaluronic acid volumetry, and biostimulator treatments. Our specialists deliver natural, harmonious results calibrated to your facial anatomy.</p>
+            <div style="margin-top:auto; padding-top:32px;">
+              <div style="width:100%; height:1px; background:linear-gradient(90deg, var(--cyan), transparent); opacity:0.3; margin-bottom:20px;"></div>
+              <div style="font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.3em; color:var(--cyan); opacity:0.5;">BOTOX · FILLERS · BIOSTIMULATORS</div>
+            </div>
+            <div class="bento-glow-line"></div>
+            <span class="bento-tag">INJECTIONS</span>
+          </div>
+
+          <!-- Card 3 — Medium -->
+          <div class="bento-card medium" data-tilt>
+            <span class="bento-number">03</span>
+            <div class="bento-title" data-en="Laser Skin Resurfacing" data-cz="Laserové Omlazení Pleti" data-ru="Лазерное Омоложение Кожи">Laser Skin<br>Resurfacing</div>
+            <p class="bento-desc" data-en="CO₂ ablative and Er:YAG fractional resurfacing for dramatic skin renewal, scar reduction, and anti-aging correction." data-cz="CO₂ ablativní a Er:YAG frakční resurfacing pro dramatickou obnovu pleti, redukci jizev a korekci stárnutí." data-ru="CO₂ абляционный и Er:YAG фракционный ресерфейсинг для обновления кожи и коррекции признаков старения.">CO₂ ablative and Er:YAG fractional resurfacing for dramatic skin renewal, scar reduction, and anti-aging correction.</p>
+            <div class="bento-glow-line"></div>
+            <span class="bento-tag">LASER</span>
+          </div>
+
+          <!-- Card 4 — Medium -->
+          <div class="bento-card medium" data-tilt>
+            <span class="bento-number">04</span>
+            <div class="bento-title" data-en="Body Contouring" data-cz="Tvarování Těla" data-ru="Коррекция Фигуры">Body Contouring</div>
+            <p class="bento-desc" data-en="Non-invasive cryolipolysis, HIFU ultrasound body sculpting and radiofrequency skin tightening for precise body reshaping." data-cz="Neinvazivní kryolipolýza, HIFU ultrazvukové tvarování těla a radiofrekvenční zpevnění pleti pro přesné přetvoření postavy." data-ru="Неинвазивная криолиполиз, HIFU-ультразвук и РЧ-лифтинг для точной коррекции контуров тела.">Non-invasive cryolipolysis, HIFU ultrasound body sculpting and radiofrequency skin tightening.</p>
+            <div class="bento-glow-line"></div>
+            <span class="bento-tag">BODY</span>
+          </div>
+
+          <!-- Card 5 — Medium -->
+          <div class="bento-card medium" data-tilt style="background: linear-gradient(135deg, rgba(0,20,30,0.9) 0%, rgba(10,10,18,0.75) 100%);">
+            <div style="font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.35em; color:var(--cyan); margin-bottom:16px; opacity:0.7;">SINCE 2008</div>
+            <div style="font-family:'Cormorant Garamond',serif; font-size:clamp(36px,5vw,72px); font-weight:300; color:var(--white); line-height:1;">15+</div>
+            <div style="font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:300; color:rgba(200,205,220,0.6); margin-top:8px;" data-en="Years of medical excellence in Prague" data-cz="Let lékařské excelence v Praze" data-ru="Лет медицинского совершенства в Праге">Years of medical excellence in Prague</div>
+            <div class="bento-glow-line"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div id="scroll-spacer-2"></div>
+  </section>
+
+  <!-- SCROLL SPACER AFTER SERVICES -->
+  <div id="scroll-spacer-3"></div>
+
+  <!-- SPECIALISTS -->
+  <section id="specialists-section">
+    <div id="specialists-inner">
+      <span class="section-label" data-en="Our Team" data-cz="Náš Tým" data-ru="Наша Команда">Our Team</span>
+      <h2 class="section-title" style="font-size: clamp(38px, 5vw, 72px);" data-en="Medical<br><em style='color:var(--cyan)'>Specialists</em>" data-cz="Lékařští<br><em style='color:var(--cyan)'>Specialisté</em>" data-ru="Медицинские<br><em style='color:var(--cyan)'>Специалисты</em>">Medical<br><em style="color:var(--cyan)">Specialists</em></h2>
+
+      <div id="specialists-grid">
+
+        <!-- Specialist 1 -->
+        <div class="specialist-card">
+          <div class="specialist-image-wrapper">
+            <div class="specialist-placeholder">
+              <div class="specialist-avatar">
+                <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="22" r="10" stroke="#00f2fe" stroke-width="1"/>
+                  <path d="M10 52c0-11 9-18 20-18s20 7 20 18" stroke="#00f2fe" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="specialist-info">
+            <div class="specialist-name" data-en="Dr. Anna Kovářová" data-cz="MUDr. Anna Kovářová" data-ru="Д-р Анна Коваржова">Dr. Anna Kovářová</div>
+            <div class="specialist-role" data-en="Chief Dermatologist" data-cz="Vedoucí Dermatoložka" data-ru="Главный Дерматолог">Chief Dermatologist</div>
+            <p class="specialist-bio" data-en="Specialist in laser dermatology with 18 years of clinical experience. Member of the Czech Dermatological Society and European Academy of Dermatology." data-cz="Specialistka na laserovou dermatologii s 18 lety klinické praxe. Členka České dermatologické společnosti a Evropské akademie dermatologie." data-ru="Специалист по лазерной дерматологии с 18-летним опытом клинической практики. Член Чешского дерматологического общества.">Specialist in laser dermatology with 18 years of clinical experience. Member of the Czech Dermatological Society and European Academy of Dermatology.</p>
+          </div>
+        </div>
+
+        <!-- Specialist 2 -->
+        <div class="specialist-card">
+          <div class="specialist-image-wrapper">
+            <div class="specialist-placeholder">
+              <div class="specialist-avatar">
+                <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="22" r="10" stroke="#00f2fe" stroke-width="1"/>
+                  <path d="M10 52c0-11 9-18 20-18s20 7 20 18" stroke="#00f2fe" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="specialist-info">
+            <div class="specialist-name" data-en="Dr. Tomáš Blaha" data-cz="MUDr. Tomáš Blaha" data-ru="Д-р Томаш Блаха">Dr. Tomáš Blaha</div>
+            <div class="specialist-role" data-en="Injection Medicine Specialist" data-cz="Specialista Injekční Medicíny" data-ru="Специалист Инъекционной Медицины">Injection Medicine Specialist</div>
+            <p class="specialist-bio" data-en="Expert in facial volumetry and anti-aging injection protocols. Certified trainer for premium hyaluronic acid and neurotoxin brands across Central Europe." data-cz="Expert na obličejovou volumetrii a anti-aging injekční protokoly. Certifikovaný školitel pro prémiové značky kyseliny hyaluronové a neurotoxinů." data-ru="Эксперт по объёмной коррекции лица и антивозрастным инъекционным протоколам. Сертифицированный тренер.">Expert in facial volumetry and anti-aging injection protocols. Certified trainer for premium hyaluronic acid and neurotoxin brands across Central Europe.</p>
+          </div>
+        </div>
+
+        <!-- Specialist 3 -->
+        <div class="specialist-card">
+          <div class="specialist-image-wrapper">
+            <div class="specialist-placeholder">
+              <div class="specialist-avatar">
+                <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="30" cy="22" r="10" stroke="#00f2fe" stroke-width="1"/>
+                  <path d="M10 52c0-11 9-18 20-18s20 7 20 18" stroke="#00f2fe" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="specialist-info">
+            <div class="specialist-name" data-en="Dr. Petra Nováčková" data-cz="MUDr. Petra Nováčková" data-ru="Д-р Петра Новачкова">Dr. Petra Nováčková</div>
+            <div class="specialist-role" data-en="Laser Surgery Specialist" data-cz="Specialistka Laserové Chirurgie" data-ru="Специалист Лазерной Хирургии">Laser Surgery Specialist</div>
+            <p class="specialist-bio" data-en="Pioneering specialist in CO₂ fractional laser surgery, scar revision, and advanced pigment correction. Over 12 years of dedicated laser surgery practice." data-cz="Průkopnická specialistka v CO₂ frakční laserové chirurgii, revizi jizev a pokročilé korekci pigmentace. Přes 12 let praxe laserové chirurgie." data-ru="Специалист по CO₂ фракционной лазерной хирургии, коррекции рубцов и пигментации. Более 12 лет практики.">Pioneering specialist in CO₂ fractional laser surgery, scar revision, and advanced pigment correction. Over 12 years of dedicated laser surgery practice.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP SECTION -->
+  <section id="map-section">
+    <div id="map-inner">
+      <span class="section-label" data-en="Find Us" data-cz="Najděte Nás" data-ru="Как Нас Найти">Find Us</span>
+
+      <div id="map-layout">
+
+        <div id="map-frame-wrapper">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.8034540!2d14.4167!3d50.0892!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94e78a37d7b5%3A0x8a25b8b123e8c1f3!2sU+Milosrdn%C3%BDch+848%2F4%2C+110+00+Star%C3%A9+M%C4%9Bsto!5e0!3m2!1sen!2scz!4v1700000000000!5m2!1sen!2scz"
+            width="100%" height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+
+        <div class="map-info-block">
+          <div class="map-address">
+            U Milosrdných<br><em>848/4</em><br>Praha 1
+          </div>
+
+          <div class="map-detail-row">
+            <div class="map-detail-label" data-en="Address" data-cz="Adresa" data-ru="Адрес">Address</div>
+            <div class="map-detail-value">U Milosrdných 848/4<br>110 00 Praha 1, Staré Město</div>
+          </div>
+
+          <div class="map-detail-row">
+            <div class="map-detail-label" data-en="Hours" data-cz="Hodiny" data-ru="Часы">Hours</div>
+            <div class="map-detail-value" data-en="Mon–Fri: 9:00–19:00<br>Sat: 10:00–16:00" data-cz="Po–Pá: 9:00–19:00<br>So: 10:00–16:00" data-ru="Пн–Пт: 9:00–19:00<br>Сб: 10:00–16:00">Mon–Fri: 9:00–19:00<br>Sat: 10:00–16:00</div>
+          </div>
+
+          <div class="map-detail-row">
+            <div class="map-detail-label">Telefon</div>
+            <div class="map-detail-value">+420 222 XXX XXX</div>
+          </div>
+
+          <div class="map-detail-row">
+            <div class="map-detail-label">Email</div>
+            <div class="map-detail-value">info@bsinstitut.cz</div>
+          </div>
+
+          <div class="map-detail-row" style="border-bottom:none;">
+            <div class="map-detail-label">Metro</div>
+            <div class="map-detail-value" data-en="Line A – Staroměstská (3 min walk)<br>Line B – Náměstí Republiky (7 min walk)" data-cz="Linka A – Staroměstská (3 min chůze)<br>Linka B – Náměstí Republiky (7 min chůze)" data-ru="Линия А – Staroměstská (3 мин пешком)<br>Линия B – Náměstí Republiky (7 мин пешком)">Line A – Staroměstská (3 min walk)<br>Line B – Náměstí Republiky (7 min walk)</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer">
+    <div id="footer-inner">
+      <div id="footer-top">
+
+        <div>
+          <span class="footer-logo">BS <span>INSTITUT</span> PRAHA</span>
+          <p class="footer-tagline" data-en="Advanced Aesthetic Medicine & Laser Dermatology. Where science becomes beauty." data-cz="Pokročilá estetická medicína a laserová dermatologie. Kde věda se stává krásou." data-ru="Передовая эстетическая медицина и лазерная дерматология. Там, где наука становится красотой.">Advanced Aesthetic Medicine & Laser Dermatology. Where science becomes beauty.</p>
+        </div>
+
+        <div>
+          <span class="footer-col-title" data-en="Services" data-cz="Služby" data-ru="Услуги">Services</span>
+          <ul class="footer-links">
+            <li><a href="#" data-en="Aesthetic Dermatology" data-cz="Estetická Dermatologie" data-ru="Эстетическая Дерматология">Aesthetic Dermatology</a></li>
+            <li><a href="#" data-en="Injection Medicine" data-cz="Injekční Medicína" data-ru="Инъекционная Медицина">Injection Medicine</a></li>
+            <li><a href="#" data-en="Laser Resurfacing" data-cz="Laserový Resurfacing" data-ru="Лазерный Ресерфейсинг">Laser Resurfacing</a></li>
+            <li><a href="#" data-en="Body Contouring" data-cz="Tvarování Těla" data-ru="Коррекция Фигуры">Body Contouring</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <span class="footer-col-title" data-en="Institute" data-cz="Institut" data-ru="Институт">Institute</span>
+          <ul class="footer-links">
+            <li><a href="#" data-en="About Us" data-cz="O Nás" data-ru="О Нас">About Us</a></li>
+            <li><a href="#" data-en="Our Team" data-cz="Náš Tým" data-ru="Наша Команда">Our Team</a></li>
+            <li><a href="#" data-en="Technologies" data-cz="Technologie" data-ru="Технологии">Technologies</a></li>
+            <li><a href="#" data-en="Pricing" data-cz="Ceník" data-ru="Прайс-лист">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <span class="footer-col-title" data-en="Contact" data-cz="Kontakt" data-ru="Контакт">Contact</span>
+          <ul class="footer-links">
+            <li><a href="#">+420 222 XXX XXX</a></li>
+            <li><a href="#">info@bsinstitut.cz</a></li>
+            <li><a href="#" data-en="Book Consultation" data-cz="Rezervovat Konzultaci" data-ru="Записаться на Консультацию">Book Consultation</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div id="footer-bottom">
+        <div class="footer-copy">© 2024 BS INSTITUT PRAHA · U Milosrdných 848/4 · Praha 1</div>
+        <div class="footer-copy" data-en="Medical License: SUKL Reg. No. 12345" data-cz="Lékařská Licence: SUKL Reg. č. 12345" data-ru="Медицинская Лицензия: SUKL Рег. № 12345">Medical License: SUKL Reg. No. 12345</div>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- end #app -->
+
+<script>
+/* ============================================================
+   BS INSTITUT PRAHA — MASTER SCRIPT
+   Three.js r128 + GSAP 3.12 + ScrollTrigger
+============================================================ */
+
+// ---- GSAP REGISTER ----
+gsap.registerPlugin(ScrollTrigger);
+
+/* ============================================================
+   1. THREE.JS SETUP
+============================================================ */
+const canvas = document.getElementById('webgl-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = false;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+
+// Camera
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.4);
+
+// ---- LIGHTS ----
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.0);
+dirLight1.position.set(6, 6, 6);
+scene.add(dirLight1);
+
+const dirLight2 = new THREE.DirectionalLight(0x00f2fe, 4.0);
+dirLight2.position.set(-6, -2, -4);
+scene.add(dirLight2);
+
+const dirLight3 = new THREE.DirectionalLight(0xffffff, 2.5);
+dirLight3.position.set(0, -6, 4);
+scene.add(dirLight3);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambientLight);
+
+// ---- TORUS KNOT MESH ----
+const geometry = new THREE.TorusKnotGeometry(1.1, 0.25, 200, 32, 4, 3);
+const material = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  metalness: 1.0,
+  roughness: 0.02
+});
+const mesh = new THREE.Mesh(geometry, material);
+mesh.position.set(0, 0, 0);
+scene.add(mesh);
+
+// ---- MOUSE TRACKING ----
+const mouse = { x: 0, y: 0 };
+const target = { x: 0, y: 0 };
+
+window.addEventListener('mousemove', (e) => {
+  mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+/* ============================================================
+   2. PARTICLE SYSTEM (Canvas 2D)
+============================================================ */
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+pCanvas.width = window.innerWidth;
+pCanvas.height = window.innerHeight;
+
+const PARTICLE_COUNT = 2600;
+const particles = [];
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(random) {
+    this.x = random ? Math.random() * pCanvas.width : Math.random() * pCanvas.width;
+    this.y = random ? Math.random() * pCanvas.height : pCanvas.height + 20;
+    this.baseX = this.x;
+    this.baseY = this.y;
+    this.vx = 0; this.vy = 0;
+    this.size = Math.random() * 1.4 + 0.4;
+    this.alpha = Math.random() * 0.4 + 0.05;
+    this.twinkle = Math.random() * Math.PI * 2;
+    this.speed = Math.random() * 0.4 + 0.1;
+    // Diagonal mode
+    this.diagonalSpeed = Math.random() * 3.5 + 1.5;
+    this.active = false; // diagonal mode flag
+    this.lineMode = false;
+    this.trail = [];
+  }
+}
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  particles.push(new Particle());
+}
+
+let diagonalMode = false;
+let diagonalProgress = 0; // 0 to 1
+
+/* ============================================================
+   3. SCROLL STATE & CAMERA ANIMATION
+============================================================ */
+let cameraZState = { z: 4.4 };
+let meshWireframe = false;
+
+// Hero animation on load
+gsap.to('#hero-eyebrow', { opacity: 1, y: 0, duration: 1.2, delay: 0.5, ease: 'power3.out' });
+gsap.to('#hero-title',   { opacity: 1, y: 0, duration: 1.4, delay: 0.8, ease: 'power3.out' });
+gsap.to('#hero-subtitle',{ opacity: 1, duration: 1.2, delay: 1.2, ease: 'power2.out' });
+gsap.to('#hero-line',    { opacity: 0.6, duration: 1.0, delay: 1.5, ease: 'power2.out' });
+
+// Camera zoom into mesh on scroll (section 1)
+ScrollTrigger.create({
+  trigger: '#scroll-spacer-1',
+  start: 'top top',
+  end: 'bottom top',
+  scrub: 1.5,
+  onUpdate: (self) => {
+    const p = self.progress;
+    // Zoom from 4.4 to 1.8 (into the mesh)
+    cameraZState.z = 4.4 - p * 2.6;
+    // Fade out scroll indicator
+    document.getElementById('scroll-indicator').style.opacity = Math.max(0, 1 - p * 4);
+    // Hero fade out
+    gsap.set('#hero', { opacity: Math.max(0, 1 - p * 2.5) });
+  }
+});
+
+// Intro text section fade in
+gsap.from('#intro-text-section .intro-paragraph', {
+  scrollTrigger: {
+    trigger: '#intro-text-section',
+    start: 'top 70%',
+    end: 'bottom 50%',
+    scrub: 0.8
+  },
+  opacity: 0,
+  y: 40,
+  stagger: 0.3,
+  ease: 'power2.out'
+});
+
+/* ============================================================
+   4. DIAGONAL MATRIX — Bento Pin + Diagonal Slide
+============================================================ */
+
+// Pin the diagonal section
+ScrollTrigger.create({
+  trigger: '#diagonal-section',
+  start: 'top top',
+  end: '+=200%',
+  pin: '#diagonal-pin-container',
+  pinSpacing: false
+});
+
+// Wire up diagonal effect + bento slide
+ScrollTrigger.create({
+  trigger: '#diagonal-section',
+  start: 'top top',
+  end: '+=200%',
+  scrub: 1.2,
+  onUpdate: (self) => {
+    const p = self.progress;
+
+    // Phase 0→0.15: bento fades in
+    // Phase 0.15→0.45: wireframe on, particles go diagonal
+    // Phase 0.45→0.75: bento slides diagonal
+    // Phase 0.75→1.0: reassembly, wireframe off
+
+    if (p < 0.15) {
+      // Fade in bento
+      gsap.set('#bento-grid', { opacity: Math.min(1, p / 0.15), x: 0, y: 0 });
+      if (meshWireframe) {
+        material.wireframe = false;
+        meshWireframe = false;
+      }
+      diagonalMode = false;
+      diagonalProgress = 0;
+    } else if (p < 0.45) {
+      // Wireframe on
+      const sub = (p - 0.15) / 0.3;
+      if (!meshWireframe) {
+        material.wireframe = true;
+        meshWireframe = true;
+      }
+      diagonalMode = true;
+      diagonalProgress = sub;
+      gsap.set('#bento-grid', { opacity: 1, x: 0, y: 0 });
+      // Pulse strings on
+      gsap.set('#data-pulses', { opacity: sub });
+    } else if (p < 0.75) {
+      const sub = (p - 0.45) / 0.3;
+      // Slide bento diagonally up+right
+      gsap.set('#bento-grid', {
+        x: sub * window.innerWidth * 1.35,
+        y: -sub * window.innerHeight * 1.35
+      });
+      diagonalMode = true;
+      diagonalProgress = 1;
+      gsap.set('#data-pulses', { opacity: Math.max(0, 1 - sub * 1.5) });
+    } else {
+      const sub = (p - 0.75) / 0.25;
+      // Re-assembly
+      diagonalMode = false;
+      diagonalProgress = Math.max(0, 1 - sub * 2);
+      if (meshWireframe && sub > 0.5) {
+        material.wireframe = false;
+        meshWireframe = false;
+      }
+      gsap.set('#data-pulses', { opacity: 0 });
+      gsap.set('#bento-grid', { x: 0, y: 0, opacity: 0 });
+    }
+  }
+});
+
+/* ============================================================
+   5. DATA PULSE STRINGS — diagonal animation
+============================================================ */
+const pulseEls = document.querySelectorAll('.pulse-string');
+const pulseData = Array.from(pulseEls).map(el => ({
+  el,
+  startX: parseFloat(el.style.left),
+  startY: parseFloat(el.style.bottom),
+  speed: Math.random() * 0.8 + 0.6
+}));
+
+/* ============================================================
+   6. SPECIALISTS SECTION ANIMATIONS
+============================================================ */
+gsap.from('#specialists-section .specialist-card', {
+  scrollTrigger: {
+    trigger: '#specialists-section',
+    start: 'top 70%',
+    end: 'center 50%',
+    scrub: 0.8
+  },
+  opacity: 0,
+  y: 60,
+  stagger: 0.2,
+  ease: 'power2.out'
+});
+
+/* ============================================================
+   7. BENTO TILT (Mouse)
+============================================================ */
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / (rect.width / 2);
+    const dy = (e.clientY - cy) / (rect.height / 2);
+    gsap.to(card, {
+      rotateY: dx * 8,
+      rotateX: -dy * 8,
+      transformPerspective: 1200,
+      duration: 0.4,
+      ease: 'power2.out'
+    });
+  });
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'elastic.out(1,0.5)' });
+  });
+});
+
+/* ============================================================
+   8. WINDOW RESIZE
+============================================================ */
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  pCanvas.width = w;
+  pCanvas.height = h;
+});
+
+/* ============================================================
+   9. RENDER LOOP
+============================================================ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // ---- Mouse-based mesh tilt (heavy damping) ----
+  target.x = THREE.MathUtils.lerp(target.x, mouse.x * 0.35, 0.05);
+  target.y = THREE.MathUtils.lerp(target.y, mouse.y * 0.35, 0.05);
+  mesh.rotation.x += (target.y - mesh.rotation.x) * 0.05;
+  mesh.rotation.y += (target.x - mesh.rotation.y) * 0.05;
+  mesh.rotation.z += 0.003; // slow ambient Z drift
+
+  // ---- Camera Z from scroll state ----
+  camera.position.z = THREE.MathUtils.lerp(camera.position.z, cameraZState.z, 0.06);
+
+  // ---- Render Three ----
+  renderer.render(scene, camera);
+
+  // ---- Particle Canvas ----
+  drawParticles(t);
+}
+
+/* ============================================================
+   10. PARTICLE DRAW
+============================================================ */
+function drawParticles(t) {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+  // Background ambient stars (always visible, dim)
+  particles.forEach((p, i) => {
+    p.twinkle += 0.012;
+    const twinkleAlpha = p.alpha * (0.6 + 0.4 * Math.sin(p.twinkle));
+
+    if (diagonalMode && diagonalProgress > 0.1) {
+      // Diagonal shooting mode — particles streak up-right
+      p.trail = p.trail || [];
+      p.x += p.diagonalSpeed * diagonalProgress * 2.5;
+      p.y -= p.diagonalSpeed * diagonalProgress * 2.5;
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 12) p.trail.shift();
+
+      // Reset when off-screen
+      if (p.x > pCanvas.width + 60 || p.y < -60) {
+        p.x = Math.random() * pCanvas.width;
+        p.y = pCanvas.height + Math.random() * 100;
+        p.trail = [];
+      }
+
+      // Draw streak line
+      if (p.trail.length > 2) {
+        pCtx.beginPath();
+        pCtx.moveTo(p.trail[0].x, p.trail[0].y);
+        for (let j = 1; j < p.trail.length; j++) {
+          pCtx.lineTo(p.trail[j].x, p.trail[j].y);
+        }
+        const grad = pCtx.createLinearGradient(
+          p.trail[0].x, p.trail[0].y,
+          p.trail[p.trail.length-1].x, p.trail[p.trail.length-1].y
+        );
+        grad.addColorStop(0, 'rgba(0,242,254,0)');
+        grad.addColorStop(1, `rgba(0,242,254,${Math.min(0.8, twinkleAlpha * 2 * diagonalProgress)})`);
+        pCtx.strokeStyle = grad;
+        pCtx.lineWidth = p.size * 0.8;
+        pCtx.stroke();
+      }
+
+      // Dot at tip
+      pCtx.beginPath();
+      pCtx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+      pCtx.fillStyle = `rgba(0,242,254,${Math.min(0.9, twinkleAlpha * 3 * diagonalProgress)})`;
+      pCtx.shadowColor = '#00f2fe';
+      pCtx.shadowBlur = 6;
+      pCtx.fill();
+      pCtx.shadowBlur = 0;
+    } else {
+      // Normal ambient star mode
+      if (p.trail) p.trail = [];
+      // Slowly drift back to base
+      p.x += (p.baseX - p.x) * 0.02;
+      p.y += (p.baseY - p.y) * 0.02;
+
+      pCtx.beginPath();
+      pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      pCtx.fillStyle = `rgba(200,220,255,${twinkleAlpha * 0.5})`;
+      pCtx.fill();
+    }
+  });
+
+  // ---- Diagonal glow grid lines (in wireframe/diagonal mode) ----
+  if (diagonalMode && diagonalProgress > 0.05) {
+    const lineAlpha = diagonalProgress * 0.18;
+    const lineSpacing = 80;
+    pCtx.strokeStyle = `rgba(0,242,254,${lineAlpha})`;
+    pCtx.lineWidth = 0.5;
+
+    // Diagonal lines going up-right (45 degrees)
+    const offset = (t * 60) % lineSpacing;
+    for (let i = -20; i < 40; i++) {
+      const startX = i * lineSpacing + offset;
+      pCtx.beginPath();
+      pCtx.moveTo(startX, pCanvas.height + 60);
+      pCtx.lineTo(startX + pCanvas.height + 120, -60);
+      pCtx.stroke();
+    }
+  }
+}
+
+/* ============================================================
+   11. DATA PULSE ANIMATION
+============================================================ */
+(function animatePulses() {
+  requestAnimationFrame(animatePulses);
+  if (!diagonalMode) return;
+
+  pulseData.forEach((pd, i) => {
+    const el = pd.el;
+    const currentLeft = parseFloat(el.style.left) || pd.startX;
+    const currentBottom = parseFloat(el.style.bottom) || pd.startY;
+    const speed = pd.speed * diagonalProgress;
+
+    let newLeft = currentLeft + speed * 0.3;
+    let newBottom = currentBottom + speed * 0.3;
+
+    if (newLeft > 120 || newBottom > 120) {
+      newLeft = -30 + Math.random() * 40;
+      newBottom = -5 + Math.random() * 30;
+    }
+
+    el.style.left = newLeft + '%';
+    el.style.bottom = newBottom + '%';
+  });
+})();
+
+/* ============================================================
+   12. LANGUAGE SWITCHER
+============================================================ */
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+
+  // Update button states
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.toLowerCase() === lang) btn.classList.add('active');
+  });
+
+  // Update all translatable elements
+  document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+    el.innerHTML = el.getAttribute('data-' + lang);
+  });
+}
+
+/* ============================================================
+   13. MAP SECTION ANIMATION
+============================================================ */
+gsap.from('#map-frame-wrapper', {
+  scrollTrigger: {
+    trigger: '#map-section',
+    start: 'top 70%',
+    end: 'center 50%',
+    scrub: 1
+  },
+  opacity: 0,
+  x: -60,
+  ease: 'power2.out'
+});
+
+gsap.from('.map-detail-row', {
+  scrollTrigger: {
+    trigger: '#map-section',
+    start: 'top 60%',
+    end: 'center 40%',
+    scrub: 0.6
+  },
+  opacity: 0,
+  x: 40,
+  stagger: 0.15,
+  ease: 'power2.out'
+});
+
+/* ============================================================
+   KICK OFF
+============================================================ */
+animate();
+</script>
+</body>
+</html>
